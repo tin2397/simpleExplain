@@ -1,7 +1,6 @@
-# simpleExplain — Path 2: Probing BirdNET embeddings
+# simpleExplain — Probing BirdNET embeddings
 
-Honours project (thesis due ~November 2026). This repo is the **Path 2** pivot:
-instead of training our own spectrogram CNN and explaining it with pixel-space
+Instead of training our own spectrogram CNN and explaining it with pixel-space
 SHAP, we treat **BirdNET's learned embeddings** as the object of study and hunt
 down *how* it encodes call features that are already well-described in the
 bioacoustics literature.
