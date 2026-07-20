@@ -72,7 +72,7 @@ def embed_file(session, audio_path: Path) -> np.ndarray:
     resamples internally, so this is byte-identical to giving it the file path
     directly (verified on XC727826: max abs diff 0.0). Loading ourselves keeps the
     door open to reuse librosa preprocessing (normalisation, trimming, synthetic
-    re-arrangement) before embedding.
+    re-arrangement) before embedding
     """
     y, sr = librosa.load(str(audio_path), sr=None, mono=True)
     res = session.run_arrays((y, sr))
