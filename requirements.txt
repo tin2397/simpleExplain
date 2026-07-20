@@ -1,0 +1,17 @@
+# Path 2 - BirdNET embedding probing
+
+# Core: BirdNET embeddings
+birdnet
+
+# Audio loading — librosa, same as the audioSpectroExplain project
+# (librosa.load(path, sr=None)). soundfile is pulled in by birdnet anyway and is
+# only needed directly if we write audio out later (sf.write, as in maskingAudio.py).
+librosa
+soundfile
+
+# Analysis / probing stack (Phases 1-3)
+numpy
+scikit-learn
+pandas
+matplotlib
+shap
