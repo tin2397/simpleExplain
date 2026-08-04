@@ -1,9 +1,7 @@
 """
-predict_species.py
-==================
-Phase 0 sanity check: does BirdNET actually recognise a candidate species?
+does BirdNET actually recognise a candidate species?
 
-Path 2 only works on species BirdNET already identifies confidently, so before
+only works on species BirdNET already identifies confidently, so before
 committing to any X / Y / Z choice we run BirdNET's classifier on a candidate
 recording and look at the top predicted species + confidence.
 
@@ -42,7 +40,7 @@ def main():
     predictions.to_csv(str(csv_path))
     print(f"Wrote predictions -> {csv_path}\n")
 
-    # Print the strongest detections so we can eyeball recognisability.
+    # Print the strongest detections
     # Columns: input, start_time, end_time, species_name, confidence
     rows = []
     with open(csv_path, "r", encoding="utf-8") as f:

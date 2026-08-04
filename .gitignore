@@ -18,4 +18,8 @@ data/audio/
 # Generated artefacts
 embeddings/
 outputs/
+datasets/
 *.npy
+*.png
+*.csv
+*.docx

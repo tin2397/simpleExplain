@@ -1,12 +1,5 @@
 """
-extract_embeddings.py
-=====================
-Phase 0 of Path 2: extract BirdNET v2.4 *acoustic* embeddings from recordings.
-
-Why this exists
----------------
-In Path 2 we stop training our own spectrogram CNN and instead treat BirdNET's
-learned embedding space as the object of study. BirdNET slices audio into
+BirdNET slices audio into
 fixed 3-second windows and produces one 1024-dimensional embedding per window.
 
 So for a single file the embedding tensor has shape:
