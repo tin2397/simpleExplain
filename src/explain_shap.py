@@ -92,10 +92,24 @@ def main():
         one = pd.DataFrame(scaler.transform(X_te[w:w + 1]), columns=cols)
         sv = explainer(one)                       # SHAP for this ONE window
         rec = str(g_te[w])
-        print(f"LOCAL SHAP: window {w} from {rec}  (positive -> {pos_class})")
+
+        # decision score f(x) -> probability of the predicted class
+        neg_class = clf.classes_[0].split("_(")[0]
+        fx = float(clf.decision_function(X_te[w:w + 1])[0])   # log-odds
+        p_pos = 1.0 / (1.0 + np.exp(-fx))                     # P(positive class)
+        pred, conf = (pos_class, p_pos) if fx >= 0 else (neg_class, 1.0 - p_pos)
+        print(f"LOCAL SHAP: window {w} from {rec}")
+        print(f"  f(x)={fx:+.2f}  ->  {pred} ({conf * 100:.2f}%)")
 
         shap.plots.waterfall(sv[0], max_display=args.top, show=False)
-        plt.title(f"LOCAL (window {w})  |  file: {rec}", loc="left")
+        plt.title(f"LOCAL (window {w})  |  {rec}\n"
+                  f"prediction: {pred} ({conf * 100:.2f}%)   f(x)={fx:+.2f}",
+                  loc="left", fontsize=10)
+        plt.figtext(0.5, -0.03,
+                    "f(x): this window's score (log-odds).   E[f(X)]: average score "
+                    "(baseline).   probability = 1/(1+e^-f(x)).\n"
+                    f"positive f(x) -> {pos_class},   negative f(x) -> {neg_class}.",
+                    ha="center", va="top", fontsize=8)
         fname = f"shap_window_{w}.png"
         plt.savefig(out / fname, dpi=150, bbox_inches="tight")
         plt.close("all")

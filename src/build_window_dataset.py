@@ -16,10 +16,11 @@ Usage
 Output layout
 -------------
     <out-dir>/
-        train/  X.npy  y.npy  groups.npy
-        test/   X.npy  y.npy  groups.npy
+        train/  X.npy  y.npy  groups.npy  win_index.npy
+        test/   X.npy  y.npy  groups.npy  win_index.npy
         train_manifest.csv, test_manifest.csv  (one row per recording: recording, species, windows)
         meta.json    (threshold, seed, classes, counts)
+    win_index.npy is the window index within its recording; start time = win_index * 3 s.
 """
 
 import argparse
@@ -70,8 +71,13 @@ def build_confidence_lookup(pred_dir: Path) -> dict:
 
 
 def assemble(emb_dir: Path, conf_lookup: dict):
-    """Walk embeddings -> X, y (species), groups (recording), conf (per-window)."""
-    X, y, groups, conf = [], [], [], []
+    """Walk embeddings -> X, y (species), groups (recording), conf, win_index.
+
+    win_index is the window's index WITHIN its recording (0, 1, 2, ...), so its
+    start time in the original audio is win_index * 3 seconds. That lets a window
+    be traced back to the exact 3-second clip it came from.
+    """
+    X, y, groups, conf, win = [], [], [], [], []
     for npy in emb_dir.rglob("*_emb.npy"):
         if npy.parent == emb_dir:            # skip stray flat files in the root
             continue
@@ -82,10 +88,12 @@ def assemble(emb_dir: Path, conf_lookup: dict):
         for i in range(len(arr)):
             wc = conf_lookup.get((rec, i), {})
             c = max((cf for sp, cf in wc.items() if common in sp), default=0.0)
-            X.append(arr[i]); y.append(folder); groups.append(rec); conf.append(c)
+            X.append(arr[i]); y.append(folder); groups.append(rec)
+            conf.append(c); win.append(i)
     if not X:
         raise SystemExit(f"No *_emb.npy found under species sub-folders of {emb_dir}")
-    return np.asarray(X), np.array(y), np.array(groups), np.array(conf)
+    return (np.asarray(X), np.array(y), np.array(groups),
+            np.array(conf), np.array(win))
 
 
 def main():
@@ -101,12 +109,12 @@ def main():
     args = ap.parse_args()
 
     conf_lookup = build_confidence_lookup(Path(args.pred_dir))
-    X, y, groups, conf = assemble(Path(args.emb_dir), conf_lookup)
+    X, y, groups, conf, win = assemble(Path(args.emb_dir), conf_lookup)
     print(f"assembled {len(X)} windows from {len(set(groups))} recordings, "
           f"{len(np.unique(y))} class(es)")
 
     keep = conf >= args.thresh
-    Xf, yf, gf = X[keep], y[keep], groups[keep]
+    Xf, yf, gf, wf = X[keep], y[keep], groups[keep], win[keep]
     print(f"kept {int(keep.sum())}/{len(keep)} windows at thresh={args.thresh}")
     for cls in np.unique(yf):
         m = yf == cls
@@ -119,18 +127,20 @@ def main():
                                     random_state=args.seed).split(Xf, yf, gf))
     X_tr, X_te, y_tr, y_te, g_tr, g_te = (Xf[tr], Xf[te], yf[tr], yf[te],
                                           gf[tr], gf[te])
+    w_tr, w_te = wf[tr], wf[te]
     assert set(g_tr).isdisjoint(set(g_te)), "recording leaked across split!"
     print(f"train: {len(X_tr)} windows / {len(set(g_tr))} recs | "
           f"test: {len(X_te)} windows / {len(set(g_te))} recs")
 
     out = Path(args.out_dir)
-    for name, (Xs, ys, gs) in {"train": (X_tr, y_tr, g_tr),
-                               "test":  (X_te, y_te, g_te)}.items():
+    for name, (Xs, ys, gs, ws) in {"train": (X_tr, y_tr, g_tr, w_tr),
+                                   "test":  (X_te, y_te, g_te, w_te)}.items():
         d = out / name
         d.mkdir(parents=True, exist_ok=True)
         np.save(d / "X.npy", Xs)          # (n, 1024) embeddings
         np.save(d / "y.npy", ys)          # (n,) species label per window
         np.save(d / "groups.npy", gs)     # (n,) recording id per window
+        np.save(d / "win_index.npy", ws)  # (n,) window index within its recording
         # one manifest CSV per split: one row per recording (not per window)
         recs = sorted(set(gs))
         pd.DataFrame({
