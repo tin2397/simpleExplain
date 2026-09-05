@@ -1,0 +1,29 @@
+{
+  "species": [
+    "Corvus coronoides_Australian Raven",
+    "Corvus mellori_Little Raven"
+  ],
+  "n_windows": 552,
+  "n_recordings": 82,
+  "class_counts": {
+    "Corvus coronoides_Australian Raven": 370,
+    "Corvus mellori_Little Raven": 182
+  },
+  "penalty": "l2",
+  "C": 1.0,
+  "seed": 42,
+  "test_size": 0.25,
+  "train_windows": 392,
+  "test_windows": 160,
+  "train_accuracy": 1.0,
+  "window_accuracy": 0.96875,
+  "recording_accuracy": 1.0,
+  "max_abs_coefficient": 0.1643560230731964,
+  "sum_abs_coefficients": 36.04484558105469,
+  "classes": [
+    "Corvus coronoides_Australian Raven",
+    "Corvus mellori_Little Raven"
+  ],
+  "shap_dims_for_50pct": 239,
+  "shap_dims_for_90pct": 651
+}

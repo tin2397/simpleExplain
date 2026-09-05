@@ -1,0 +1,87 @@
+{
+  "data": "datasets\\Australian_Raven_vs_Little_Raven",
+  "dataset_meta": {
+    "thresh": 0.2,
+    "test_size": 0.25,
+    "seed": 42,
+    "n_features": 1024,
+    "classes": [
+      "Corvus coronoides_Australian Raven",
+      "Corvus mellori_Little Raven"
+    ],
+    "source": "extract_target_windows.py per-window embeddings (windows.csv emb_row mapping)",
+    "train": {
+      "windows": 392,
+      "recordings": 61,
+      "class_counts": {
+        "Corvus coronoides_Australian Raven": 246,
+        "Corvus mellori_Little Raven": 146
+      }
+    },
+    "test": {
+      "windows": 160,
+      "recordings": 21,
+      "class_counts": {
+        "Corvus coronoides_Australian Raven": 124,
+        "Corvus mellori_Little Raven": 36
+      }
+    }
+  },
+  "penalty": "l2",
+  "C": 1.0,
+  "classes": [
+    "Corvus coronoides_Australian Raven",
+    "Corvus mellori_Little Raven"
+  ],
+  "positive_class": "Corvus mellori_Little Raven",
+  "window_accuracy": 0.96875,
+  "recording_accuracy": 1.0,
+  "confusion_window": [
+    [
+      120,
+      4
+    ],
+    [
+      1,
+      35
+    ]
+  ],
+  "confusion_recording": [
+    [
+      16,
+      0
+    ],
+    [
+      0,
+      5
+    ]
+  ],
+  "n_nonzero_dims": 1024,
+  "per_class": {
+    "Corvus coronoides_Australian Raven": {
+      "precision": 0.9917355371900827,
+      "recall": 0.967741935483871,
+      "f1-score": 0.9795918367346939,
+      "support": 124.0
+    },
+    "Corvus mellori_Little Raven": {
+      "precision": 0.8974358974358975,
+      "recall": 0.9722222222222222,
+      "f1-score": 0.9333333333333333,
+      "support": 36.0
+    },
+    "accuracy": 0.96875,
+    "macro avg": {
+      "precision": 0.9445857173129901,
+      "recall": 0.9699820788530467,
+      "f1-score": 0.9564625850340136,
+      "support": 160.0
+    },
+    "weighted avg": {
+      "precision": 0.9705181182453909,
+      "recall": 0.96875,
+      "f1-score": 0.9691836734693877,
+      "support": 160.0
+    }
+  }
+}
